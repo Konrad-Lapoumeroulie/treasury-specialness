@@ -60,8 +60,8 @@ python run.py          # downloads public data, about 1 minute, rebuilds every n
 python -m pytest -q
 ```
 
-The pricing code reproduces Treasury's published price at 698 auctions to within 0.000002. Choices and their best
-alternatives are in [DECISIONS.md](DECISIONS.md).
+The pricing code reproduces Treasury's published price at 698 auctions to within 0.000002. The main design choices
+are explained in [DECISIONS.md](DECISIONS.md).
 
 **Data:** [Treasury Fiscal Data API](https://api.fiscaldata.treasury.gov/services/api/fiscal_service/v1/accounting/od/auctions_query),
 [Federal Reserve Board yield curve](https://www.federalreserve.gov/data/nominal-yield-curve.htm),

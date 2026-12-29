@@ -1,40 +1,23 @@
-# Decisions
+# Design notes
 
-Each entry: the choice and its best rival / what a trader attacks first / what was done.
+**Auction prices flatter the trade.** They are the only official prices for a new Treasury, but nobody can sell short at the
+auction's own yield, and the auction is at 1 pm while the Fed's curve is a closing curve. So every trade is also run at the
+next day's close. The 10-year profit disappears there, which is why that result is the headline.
 
-**1. Trade at auctions, then repeat one day later**
-- Rival: auction prices only. They are official and were really traded, by buyers.
-- Attack: "You sold at the auction's own price, at 1 pm, and marked against a closing curve."
-- Done: the same trades at the next close. The 10-year profit disappears, so that is the headline.
+**The fee stops when the reopening settles.** Buying the bond back at the reopening auction ends the price risk, not the loan:
+the bond only arrives a few days later, and those are the most expensive days to borrow it. Stopping at the auction gives a
+10-year fee of 0.20 bp; counting to settlement gives 0.30 bp. A test covers this.
 
-**2. Fees run until the reopening settles, not until it is auctioned**
-- Rival: stop at the auction, when the price risk ends. My first version did this and gave 0.20 bp.
-- Attack: "You bought the bond back, but you do not have it yet." The missing days are the most expensive ones.
-- Done: corrected; the 10-year fee rises to 0.30 bp. A test locks it in.
+**Fees come from the New York Fed's lending auctions.** Special repo rates from a broker would be better, but they are not free.
+Only dealers can borrow from the Fed, so a fund's cost is probably higher. Days when the Fed lent nothing are charged its 5 bp
+minimum; charging zero moves the 10-year fee by about 0.01 bp.
 
-**3. Fee: the New York Fed's lending auctions**
-- Rival: special repo rates from a broker. Better, but not free.
-- Attack: "Nobody outside the dealers borrows there." True, and stated in the README; it works against the trade.
-- Done: days with no loan are charged the 5 bp minimum. Charging zero instead changes the 10-year fee by about 0.01 bp.
+**Fair value is the Fed's published curve.** Fitting my own would need daily prices for every bond. The Fed's curve is off by
+several bp at 20 and 30 years, so the results only use the change in premium over about a month, where a stable error cancels.
+Carry depends on the level, so it is reported next to the profit instead of being added to it.
 
-**4. Fair value: the Fed's published off-the-run curve**
-- Rival: fit my own curve. It needs daily prices for every bond, which are not free to download in bulk.
-- Attack: "That curve is wrong at 20 and 30 years." It is, by several bp.
-- Done: results use the change in premium between two auctions a month apart, so a stable curve error cancels.
+**Nothing is selected.** Every 10-, 20- and 30-year issue is traded, whatever its premium. Shorter maturities are left out
+because they are not reopened on a schedule, so they have no second auction price. Entering only when the premium is large would
+have been a rule chosen after seeing the data.
 
-**5. Only 10-, 20- and 30-year bonds**
-- Rival: all maturities. The 2-, 3-, 5- and 7-year are not reopened on schedule, so the same bond has no second auction price.
-- Attack: "You picked the ones that work." All six possible trades are shown and most do not work.
-
-**6. No fitted parameter**
-- Rival: enter only when the premium is large. More profitable on paper, and a choice made after seeing the data.
-- Done: every issue is traded. Results before and after 2018 are in `results/summary.csv`; neither half shows a next-day profit from launch to reopening.
-
-**7. Carry is reported, not added to the profit**
-- Rival: add it. Correct in principle: the hedge earns the premium as extra yield while the trade is on.
-- Attack: "Where is your carry?" It is 0.05 bp per 10-year trade, against 0.30 bp of fee.
-- Done: kept separate because it needs the level of the premium, which the Fed curve gets wrong at 20 and 30 years.
-
-**8. Bootstrap over trades**
-- Rival: a daily Sharpe ratio. The bond's own daily price is not free, so it would have to be invented.
-- Done: trades of one maturity do not overlap within a holding period, so they are resampled one by one.
+The intervals come from resampling whole trades. A daily Sharpe ratio would need the bond's own daily price, which I do not have.
