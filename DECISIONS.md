@@ -30,6 +30,11 @@ Each entry: the choice and its best rival / what a trader attacks first / what w
 - Rival: enter only when the premium is large. More profitable on paper, and a choice made after seeing the data.
 - Done: every issue is traded. Results before and after 2018 are in `results/summary.csv`; neither half shows a next-day profit from launch to reopening.
 
-**7. Bootstrap over trades**
+**7. Carry is reported, not added to the profit**
+- Rival: add it. Correct in principle: the hedge earns the premium as extra yield while the trade is on.
+- Attack: "Where is your carry?" It is 0.05 bp per 10-year trade, against 0.30 bp of fee.
+- Done: kept separate because it needs the level of the premium, which the Fed curve gets wrong at 20 and 30 years.
+
+**8. Bootstrap over trades**
 - Rival: a daily Sharpe ratio. The bond's own daily price is not free, so it would have to be invented.
 - Done: trades of one maturity do not overlap within a holding period, so they are resampled one by one.

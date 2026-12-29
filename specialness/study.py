@@ -31,6 +31,11 @@ def fee_cost(fee, span, cusip, start, end, dirty, dv01, unlent=MIN_FEE):
     return float(paid.sum() / 360 / 1e4 * dirty / dv01)
 
 
+def hedge_carry(premium, days, dirty, dv01):
+    """Yield earned on the hedge above the yield paid on the short, in bp of the bond's yield. Same DV01 on both legs."""
+    return premium / 1e4 * dirty * days / 365 / dv01
+
+
 def short_to_reopening(a, fee, span):
     """Sell the bond at one auction, buy it back at its next one. Both legs settle on issue dates.
 
@@ -48,6 +53,8 @@ def short_to_reopening(a, fee, span):
             args = fee, span, cusip, p.issue_date, q.issue_date, p.dirty, p.dv01
             rows.append({"cusip": cusip, "tenor": tenor, "leg": s, "sold": p.auction_date, "bought": q.auction_date,
                          "issued": p.issue_date, "returned": q.issue_date, "premium_sold": p.premium, "premium_bought": q.premium,
+                         "dv01": p.dv01,
+                         "carry": hedge_carry(p.premium, (q.issue_date - p.issue_date).days, p.dirty, p.dv01),
                          "gain": p.premium - q.premium, "fee": fee_cost(*args), "fee_low": fee_cost(*args, unlent=0.0)})
     t = pd.DataFrame(rows).sort_values(["tenor", "leg", "sold"]).reset_index(drop=True)
     t["net"] = t.gain - t.fee

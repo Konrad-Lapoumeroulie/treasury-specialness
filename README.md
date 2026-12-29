@@ -8,8 +8,12 @@ close. **Does the gap close by enough to pay the fee for borrowing the bond?**
 - **The borrow is a two-week problem.** Treasury sells more of the same 10-year a month after launch (a "reopening"). The fee
   to borrow the bond averages **101 bp** a year on the last day before that new supply settles, and **5.5 bp** the day it
   settles. The median is far lower, 35 bp: a few severe squeezes drive the average.
-- **At auction prices the 10-year short looks good:** +1.41 bp of yield per trade after the fee, over 67 trades.
+- **At auction prices the 10-year short looks good:** +1.41 bp of yield per trade after the fee, over 67 trades. On $100 million of bonds, about $120,000.
 - **One day later it is gone:** at the next close the premium falls by 0.31 bp and the fee takes 0.30 bp. Nothing is left, before any bid-ask cost.
+- **The risk is not small:** at next-day prices one trade typically swings by 2.8 bp (standard deviation) and the worst lost 8.0 bp,
+  about $700,000 on $100 million.
+- **The premium does not warn you about the fee.** Across the 67 issues, their rank correlation is 0.03: a more expensive new bond was not a
+  costlier one to borrow. I checked this after seeing the main result, so treat it as a lead, not a proof.
 
 ![Borrowing fee and what is left of the trade](results/figure.png)
 
@@ -33,6 +37,7 @@ second reopening earned 0.87 bp in 2010-2017 at next-day prices, then lost 0.48 
 1. **Premium.** Each auction yield is compared with the Federal Reserve's curve of older Treasuries, repriced on the bond's exact cash flows.
 2. **Trade.** Short at one auction, buy back at the next auction of the same bond. No parameter was fitted.
 3. **Fee.** What the New York Fed charged each day to lend that exact bond, paid until the reopening *settles*, since that is when the bond comes back.
+   The fee plays the role of repo specialness: the interest a short gives up by lending cash against this bond instead of any Treasury.
 4. **Stress.** Same trades at the next day's close, using Treasury's constant-maturity yield.
 
 ## Limits
@@ -40,6 +45,7 @@ second reopening earned 0.87 bp in 2010-2017 at next-day prices, then lost 0.48 
 - **The Fed's fee is not a client's fee.** Dealers bid for a limited amount; a hedge fund would probably pay more. If so, the answer is still no.
 - **The hedge is a curve, not bonds.** A real trade also pays bid-ask on the older bonds it buys. This too makes the result worse.
 - **The next-day test uses an index** of the newest 10-year yield, not the bond itself. Waiting for settlement days gives the same answer (`net_settle` in `results/summary.csv`).
+- **Carry is left out.** The hedge yields more than the short, which adds about 0.05 bp per 10-year trade (`carry` in `results/summary.csv`). It does not change the answer.
 - **Days without a loan** are charged the Fed's 5 bp minimum. On the peak day, 85% of the 10-year issues were lent.
 - **The 20- and 30-year premium level is unreliable:** the Fed's curve fits that sector poorly. Only its change is used.
 

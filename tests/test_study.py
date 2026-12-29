@@ -48,6 +48,11 @@ def test_trade_pays_fees_until_the_reopening_settles():
     assert t.net[0] == pytest.approx(t.gain[0] - t.fee[0])
 
 
+def test_carry_by_hand():
+    # 5bp more yield for 73 days on a 100 price is 0.01 points; at 0.08 points per bp that is 0.125 bp
+    assert study.hedge_carry(5.0, 73, 100.0, 0.08) == pytest.approx(0.125)
+
+
 def test_event_window_is_centred_on_settlement():
     a = pd.DataFrame([auction(0, "2020-02-12", "2020-02-14", 3.0), auction(1, "2020-02-18", "2020-02-19", 3.0)])
     e, lent = study.around_reopening(a, FEE, 10, before=2, after=1)

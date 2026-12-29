@@ -70,7 +70,10 @@ def main():
                 ci[c], ci[c + "_lo"], ci[c + "_hi"] = study.mean_ci(s[c].dropna())
             rows.append({"tenor": tenor, "leg": leg, "sample": lab, "trades": len(s), "premium_sold": s.premium_sold.mean(),
                          "gain": s.gain.mean(), "gain_next": s.gain_next.mean(), "fee": s.fee.mean(), "fee_if_unlent_free": s.fee_low.mean(),
-                         "fee_max": s.fee.max(), **ci, "share_positive_next": (s.net_next > 0).mean()})
+                         "fee_max": s.fee.max(), **ci, "share_positive_next": (s.net_next > 0).mean(),
+                         "carry": s.carry.mean(), "sd_next": s.net_next.std(), "worst_next": s.net_next.min(),
+                         **{f"usd_per_100m_{c}": (s[c] * s.dv01 * 1e6).mean() for c in ("net", "net_next", "fee")},
+                         "rank_corr_premium_fee": s.premium_sold.rank().corr(s.fee.rank())})
     summ = pd.DataFrame(rows)
     summ.to_csv(out / "summary.csv", index=False, float_format="%.3f")
     ev = {}
