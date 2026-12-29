@@ -68,7 +68,10 @@ def _next_close(p, days, skip=1):
 
 
 def add_next_day(t, closing):
-    """Same trades, both legs done at the NEXT day's close instead of the auction price.
+    """Same trades priced on a closing index instead of the auction price.
+
+    `gain_close`: both legs at the close of the auction day. `gain_late_sale`: only the sale waits for the next close.
+    `gain_next`: both legs wait for the next close.
 
     Delivery dates, and so fees, do not change. Uses an index of the on-the-run yield, not the bond itself.
     `gain_settle` waits for each settlement day, when the index surely refers to the new bond.
@@ -76,10 +79,14 @@ def add_next_day(t, closing):
     t = t.copy()
     for tenor, g in t.groupby("tenor"):
         p = closing[tenor].dropna()
+        t.loc[g.index, "gain_close"] = _next_close(p, g.sold, 0) - _next_close(p, g.bought, 0)
+        t.loc[g.index, "gain_late_sale"] = _next_close(p, g.sold) - _next_close(p, g.bought, 0)
+        t.loc[g.index, "gain_mixed"] = _next_close(p, g.sold) - g.premium_bought      # index minus auction: see DECISIONS.md
         t.loc[g.index, "gain_next"] = _next_close(p, g.sold) - _next_close(p, g.bought)
         t.loc[g.index, "gain_settle"] = _next_close(p, g.issued, 0) - _next_close(p, g.returned, 0)
-    t["net_next"] = t.gain_next - t.fee
-    t["net_settle"] = t.gain_settle - t.fee
+    for c in ("close", "late_sale", "mixed", "next", "settle"):
+        t[f"net_{c}"] = t[f"gain_{c}"] - t.fee
+    t["rebound"] = t.gain_late_sale - t.gain_next          # rise in premium the day after the buy-back auction
     return t
 
 

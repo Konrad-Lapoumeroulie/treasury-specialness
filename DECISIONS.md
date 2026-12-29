@@ -1,8 +1,12 @@
 # Design notes
 
-**Auction prices flatter the trade.** They are the only official prices for a new Treasury, but nobody can sell short at the
-auction's own yield, and the auction is at 1 pm while the Fed's curve is a closing curve. So every trade is also run at the
-next day's close. The 10-year profit disappears there, which is why that result is the headline.
+**Auction prices flatter the trade.** They are the official prices of a new Treasury, but nobody can sell short at the auction's
+own yield, and the auction is at 1 pm while the Fed's curve is a closing curve. So every trade is also run on a closing index, the
+same day and the next day. The 10-year profit is mostly gone by the same-day close, so the delay alone does not explain it.
+
+**No mixed prices.** Selling at the close and buying back at the auction yield would be the closest to what a desk can do, and it looks
+profitable: 1.12 bp after the fee (`net_mixed`). I do not count it, because it subtracts an auction yield from an index, and a
+constant gap between the two would show up as profit. Checking it needs prices of the bond itself.
 
 **The fee stops when the reopening settles.** Buying the bond back at the reopening auction ends the price risk, not the loan:
 the bond only arrives a few days later, and those are the most expensive days to borrow it. Stopping at the auction gives a

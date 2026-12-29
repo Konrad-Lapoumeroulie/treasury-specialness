@@ -70,6 +70,9 @@ def test_next_day_uses_the_close_after_each_auction():
     closing = pd.DataFrame({10: [9.0, 7.0, 6.0, 1.0, 0.5]}, index=pd.to_datetime(
         ["2020-02-12", "2020-02-13", "2020-02-14", "2020-02-18", "2020-02-19"]))
     t = pd.DataFrame({"tenor": [10], "sold": pd.to_datetime(["2020-02-12"]), "bought": pd.to_datetime(["2020-02-14"]),
-                      "issued": pd.to_datetime(["2020-02-13"]), "returned": pd.to_datetime(["2020-02-19"]), "fee": [0.5]})
+                      "issued": pd.to_datetime(["2020-02-13"]), "returned": pd.to_datetime(["2020-02-19"]), "fee": [0.5],
+                      "premium_bought": [2.0]})
     r = study.add_next_day(t, closing).iloc[0]
     assert (r.gain_next, r.net_next, r.gain_settle) == (6.0, 5.5, 6.5)
+    assert (r.gain_close, r.gain_late_sale, r.rebound) == (3.0, 1.0, -5.0)
+    assert r.net_mixed == 4.5
