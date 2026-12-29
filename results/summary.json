@@ -1,0 +1,29 @@
+{
+ "first_auction": "2010-01-12",
+ "last_auction": "2026-10-08",
+ "last_lending_day": "2026-12-28",
+ "10y": {
+  "issues": 67,
+  "day_before_mean": 100.98955223880597,
+  "day_before_median": 35.3,
+  "settlement_day_mean": 5.502985074626866,
+  "share_above_50bp_day_before": 0.417910447761194,
+  "share_lent_day_before": 0.8507462686567164
+ },
+ "20y": {
+  "issues": 26,
+  "day_before_mean": 206.52307692307693,
+  "day_before_median": 55.45,
+  "settlement_day_mean": 8.534615384615385,
+  "share_above_50bp_day_before": 0.5,
+  "share_lent_day_before": 1.0
+ },
+ "30y": {
+  "issues": 67,
+  "day_before_mean": 31.237313432835816,
+  "day_before_median": 5.2,
+  "settlement_day_mean": 5.0,
+  "share_above_50bp_day_before": 0.1044776119402985,
+  "share_lent_day_before": 0.835820895522388
+ }
+}
